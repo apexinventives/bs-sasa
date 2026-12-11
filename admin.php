@@ -67,7 +67,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $url = trim((string) ($_POST['paper_url'][$i] ?? ''));
                 if ($title === '' && $url === '') continue;
                 if ($title === '' || !safe_url($url)) { $error = 'සෑම paper එකකටම නමක් සහ නිවැරදි URL එකක් ඇතුළත් කරන්න.'; break; }
-                $rows[] = ['year' => cut_text($_POST['paper_year'][$i] ?? '', 20), 'title' => $title, 'description' => cut_text($_POST['paper_description'][$i] ?? '', 250), 'url' => $url];
+                $paperId = (string) ($_POST['paper_id'][$i] ?? '');
+                if (!preg_match('/^[a-f0-9]{16,32}$/', $paperId)) $paperId = bin2hex(random_bytes(16));
+                $rows[] = ['id' => $paperId, 'year' => cut_text($_POST['paper_year'][$i] ?? '', 20), 'title' => $title, 'description' => cut_text($_POST['paper_description'][$i] ?? '', 250), 'url' => $url];
                 if (count($rows) >= 30) break;
             }
             if ($error === '') $site['papers'] = $rows;

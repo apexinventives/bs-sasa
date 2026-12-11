@@ -13,3 +13,5 @@
 .admin-switch-track:after{content:'';position:absolute;top:4px;left:4px;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18);transition:transform .2s}
 .admin-switch input:checked+.admin-switch-track{background:#258454}.admin-switch input:checked+.admin-switch-track:after{transform:translateX(21px)}
 .admin-switch input:focus-visible+.admin-switch-track{outline:3px solid #85cfa0;outline-offset:3px}
+
+.paper-click-count{display:inline-grid;place-items:center;min-width:36px;padding:5px 9px;border-radius:5px;background:#e4f3e8;color:#175238;font:800 .8rem Outfit,sans-serif}

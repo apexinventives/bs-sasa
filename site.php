@@ -68,6 +68,19 @@ function save_site(array $site): bool {
     if (!is_dir(__DIR__ . '/data') && !mkdir(__DIR__ . '/data', 0750, true)) return false;
     return file_put_contents(SITE_DATA, json_encode($site, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX) !== false;
 }
+function paper_id(array $paper): string {
+    $id = (string) ($paper['id'] ?? '');
+    return preg_match('/^[a-f0-9]{16,32}$/', $id) ? $id : substr(hash('sha256', (string) ($paper['url'] ?? '')), 0, 16);
+}
+function paper_clicks(): array {
+    $path = __DIR__ . '/data/paper-clicks.json';
+    $data = is_file($path) ? json_decode((string) file_get_contents($path), true) : [];
+    return is_array($data) ? $data : [];
+}
+function paper_click_count(string $id): int {
+    $counts = paper_clicks();
+    return max(0, (int) ($counts[$id] ?? 0));
+}
 function safe_url(string $url): string {
     $url = trim($url);
     if ($url === '') return '';
