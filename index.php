@@ -1,0 +1,37 @@
+<?php
+declare(strict_types=1);
+require __DIR__ . '/layout.php';
+$site = load_site();
+$content = $site['content'];
+$heroTitleParts = array_pad(explode("\n", str_replace("\r", '', trim((string) $content['home_title'])), 2), 2, '');
+$form = safe_url((string) $site['form_url']);
+$groups = array_values(array_filter($site['class_groups'], fn($group) => trim((string) ($group['name'] ?? '')) !== ''));
+$schema = ['@context' => 'https://schema.org', '@type' => 'EducationalOrganization', 'name' => $site['teacher'] . ' A/L Business Studies', 'description' => 'A/L Business Studies special group classes in Kiribathgoda.', 'telephone' => $site['class_phone'], 'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Kiribathgoda', 'addressCountry' => 'LK']];
+site_head($site, 'home', 'කිරිබත්ගොඩ උසස් පෙළ ව්‍යාපාර අධ්‍යයනය | ' . $site['teacher'], 'කිරිබත්ගොඩ BS විශේෂ කණ්ඩායම් පන්ති. 2027, 2028, 2029 උසස් පෙළ සිද්ධාන්ත, ප්‍රශ්න පත්‍ර හා පුනරීක්ෂණය. ' . $site['teacher'] . ' සමඟ ඉගෙන ගන්න.', $schema);
+?>
+<main>
+<section class="si-hero"><div class="container si-hero-grid">
+  <div class="si-hero-copy"><span class="si-overline"><?= esc((string) $content['home_eyebrow']) ?></span><h1><span class="si-hero-title-main"><?= esc(trim($heroTitleParts[0])) ?></span><?php if (trim($heroTitleParts[1]) !== ''): ?><span class="si-hero-title-sub"><?= esc(trim($heroTitleParts[1])) ?></span><?php endif; ?></h1><p><?= esc((string) $site['tagline']) ?></p><div class="si-actions"><a class="button button-primary" href="classes.php">Class</a><a class="button button-outline" href="<?= esc($form ?: 'contact.php') ?>" <?= $form ? 'target="_blank" rel="noopener noreferrer"' : '' ?>>ලියාපදිංචි වන්න</a></div><div class="si-hero-meta"><span>2027 · 2028 · 2029 A/L</span><span>Maxicon - Kiribathgoda</span></div></div>
+  <div class="si-hero-visual" role="img" aria-label="ව්‍යාපාර අධ්‍යයනය 2027 2028 2029 පන්ති"><span class="si-hero-badge">AL / BS</span><strong>BS</strong><img class="si-hero-person" src="assets/teacher-cutout.png" alt="" loading="eager" decoding="async"><span class="si-hero-vertical">BUSINESS STUDIES</span><div class="si-hero-card"><b><?= esc((string) $content['hero_card_name']) ?></b><span><?= esc((string) $content['hero_card_qualification']) ?></span></div></div>
+</div></section>
+
+<section class="si-trust"><div class="container si-trust-grid"><div><strong>2027–2029</strong><span>උසස් පෙළ කණ්ඩායම්</span></div><div><strong>BS</strong><span>ව්‍යාපාර අධ්‍යයනය</span></div><div><strong>Maxicon Old</strong><span>කිරිබත්ගොඩ භෞතික පන්ති</span></div></div></section>
+
+<?php include __DIR__ . '/gallery-section.php'; ?>
+
+<section class="promotions section si-promotions"><div class="container"><div class="si-section-head"><div><span class="si-overline">දැනුම්දීම් / PROMOTIONS</span><h2><?= esc((string) $content['home_promo_title']) ?></h2></div><p>ඔබට අදාළ පන්තිය හා නවතම තොරතුරු මෙතැනින් බලන්න.</p></div><div class="promotion-carousel si-promo-carousel" aria-roledescription="carousel" aria-label="පන්ති ප්‍රවර්ධන පුවරු">
+<?php if ($site['promotions']): foreach ($site['promotions'] as $i => $promo): $image = (string) ($promo['image'] ?? ''); if (!preg_match('~^uploads/promotions/[a-f0-9]{32}\.(jpg|png|webp|gif)$~', $image)) continue; $link = safe_url((string) ($promo['link'] ?? '')); ?>
+<div class="promotion-slide<?= $i === 0 ? ' is-active' : '' ?>" aria-hidden="<?= $i === 0 ? 'false' : 'true' ?>"><?php if ($link): ?><a href="<?= esc($link) ?>" target="_blank" rel="noopener noreferrer" aria-label="ප්‍රවර්ධන පුවරුව <?= $i + 1 ?> විවෘත කරන්න"><?php endif; ?><img class="promotion-backdrop" src="<?= esc($image) ?>" alt="" aria-hidden="true"><img class="promotion-image" src="<?= esc($image) ?>" alt="BS පන්ති ප්‍රවර්ධන පුවරුව <?= $i + 1 ?>" loading="<?= $i === 0 ? 'eager' : 'lazy' ?>"><?php if ($link): ?><span class="promotion-open">වැඩි විස්තර</span></a><?php endif; ?></div>
+<?php endforeach; else: foreach (array_slice($groups, 0, 3) as $i => $group): ?>
+<div class="promotion-slide si-promo-art<?= $i === 0 ? ' is-active' : '' ?>" aria-hidden="<?= $i === 0 ? 'false' : 'true' ?>"><div class="si-promo-copy"><span>උසස් පෙළ ව්‍යාපාර අධ්‍යයනය</span><h3><?= esc((string) $group['year']) ?> <em><?= esc((string) $group['name']) ?></em></h3><p><?= esc((string) $group['detail']) ?></p><div class="si-promo-time"><?= esc((string) $group['schedule']) ?></div><a href="classes.php">පන්තියේ විස්තර බලන්න</a></div><div class="si-promo-monogram" aria-hidden="true">BS</div></div>
+<?php endforeach; endif; $promoCount = $site['promotions'] ? count($site['promotions']) : min(3, count($groups)); if ($promoCount > 1): ?><button class="promotion-prev" type="button" aria-label="පෙර පුවරුව">‹</button><button class="promotion-next" type="button" aria-label="ඊළඟ පුවරුව">›</button><?php endif; ?></div><?php if ($promoCount > 1): ?><div class="promotion-dots" aria-label="පුවරුව තෝරන්න"><?php for ($i = 0; $i < $promoCount; $i++): ?><button type="button" class="<?= $i === 0 ? 'active' : '' ?>" aria-label="පුවරුව <?= $i + 1 ?>" aria-current="<?= $i === 0 ? 'true' : 'false' ?>" data-slide="<?= $i ?>"></button><?php endfor; ?></div><?php endif; ?></div></section>
+
+<section class="si-classes section"><div class="container"><div class="si-section-head"><div><span class="si-overline">අපගේ පන්ති / CLASSES</span><h2><?= esc((string) $content['home_intro_title']) ?></h2></div><a class="si-text-link" href="classes.php">සම්පූර්ණ කාලසටහන බලන්න <span aria-hidden="true">↗</span></a></div><div class="si-class-grid"><?php foreach (array_slice($groups, 0, 3) as $group): ?><article class="si-class-card"><div class="si-card-top"><span><?= esc((string) $group['year']) ?> A/L</span><span>BS CLASS</span></div><h3><?= esc((string) $group['name']) ?></h3><p><?= esc((string) $group['detail']) ?></p><div class="si-card-schedule"><?= esc((string) $group['schedule']) ?></div><a href="classes.php">විස්තර බලන්න <span aria-hidden="true">↗</span></a></article><?php endforeach; ?></div></div></section>
+
+<section class="si-about section"><div class="container si-about-grid"><div><span class="si-overline">ඔබේ ගුරුවරයා</span><h2>විෂය කරුණු පැහැදිලිව.<br><em>ඉලක්කයට සූදානමින්.</em></h2></div><div><p><?= esc((string) $site['about']) ?></p><div class="si-teacher-sign"><?= esc((string) $site['teacher']) ?><small>Business Studies</small></div></div></div></section>
+
+<?php if ($site['slides']): ?><section class="si-highlights section" id="highlights"><div class="container"><div class="si-section-head"><div><span class="si-overline">පන්තියේ විශේෂතා</span><h2>ඔබේ සාර්ථකත්වයට තවත් පියවරක්</h2></div></div><div class="si-highlight-grid"><?php foreach ($site['slides'] as $i => $slide): ?><article class="si-highlight-card"><span class="si-highlight-icon"><?= ['✦','✳','✧'][$i % 3] ?></span><h3><?= esc((string) ($slide['title'] ?? '')) ?></h3><p><?= esc((string) ($slide['description'] ?? '')) ?></p></article><?php endforeach; ?></div></div></section><?php endif; ?>
+
+<section class="si-final-cta"><div class="container si-final-cta-inner"><div><span class="si-overline">අදම එක්වන්න</span><h2><?= esc((string) $content['home_cta_title']) ?></h2><p>කිරිබත්ගොඩ විශේෂ කණ්ඩායම් පන්ති සඳහා තොරතුරු දැනගන්න.</p></div><div><a class="button button-light" href="<?= esc($form ?: 'contact.php') ?>" <?= $form ? 'target="_blank" rel="noopener noreferrer"' : '' ?>>ලියාපදිංචි වන්න</a><a class="si-cta-secondary" href="contact.php">අප අමතන්න</a></div></div></section>
+</main>
+<?php site_footer($site); ?>

@@ -1,0 +1,7 @@
+<?php
+if (!isset($site) || !function_exists('esc')) { http_response_code(404); exit; }
+$gallery = array_values(array_filter($site['gallery'], fn($item) => preg_match('~^uploads/gallery/[a-f0-9]{32}\.(jpg|png|webp|gif)$~', (string) ($item['image'] ?? ''))));
+?>
+<?php if ($gallery): ?>
+<section class="si-gallery-section" aria-label="BS පන්ති රූප"><div class="container"><div class="si-gallery-head"><span class="si-overline">BS WITH SASA / PHOTO GALLERY</span><div class="si-gallery-controls"><button type="button" class="si-gallery-prev" aria-label="පෙර රූපය">‹</button><button type="button" class="si-gallery-next" aria-label="ඊළඟ රූපය">›</button></div></div><div class="si-gallery-window" aria-roledescription="carousel" aria-label="පන්ති ප්‍රවර්ධන රූප"><div class="si-gallery-track"><?php foreach ($gallery as $i => $item): $link = safe_url((string) ($item['link'] ?? '')); ?><div class="si-gallery-card" aria-roledescription="slide" aria-label="රූපය <?= $i + 1 ?> / <?= count($gallery) ?>"><?php if ($link): ?><a href="<?= esc($link) ?>" target="_blank" rel="noopener noreferrer" aria-label="රූපය <?= $i + 1 ?> සබැඳිය විවෘත කරන්න"><?php endif; ?><img src="<?= esc((string) $item['image']) ?>" alt="BS With Sasa ප්‍රවර්ධන රූපය <?= $i + 1 ?>" loading="<?= $i === 0 ? 'eager' : 'lazy' ?>"><?php if ($link): ?></a><?php endif; ?></div><?php endforeach; ?></div></div><div class="si-gallery-progress" aria-hidden="true"><span></span></div></div></section>
+<?php endif; ?>
